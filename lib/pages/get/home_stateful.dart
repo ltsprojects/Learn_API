@@ -1,56 +1,81 @@
+import 'dart:math';
 import 'package:flutter/material.dart';
-import '../../models/get/http_stateful.dart';
+import 'package:learn_api/models/get/http_stateful.dart';
 
-class HomeStatefulGet extends StatefulWidget {
-  const HomeStatefulGet({super.key});
-
+class HomeStateful extends StatefulWidget {
   @override
-  State<HomeStatefulGet> createState() => _HomeStatefulGetState();
+  _HomeStatefulState createState() => _HomeStatefulState();
 }
 
-class _HomeStatefulGetState extends State<HomeStatefulGet> {
-  Map<String, dynamic>? user;
-  bool isLoading = true;
-
-  @override
-  void initState() {
-    super.initState();
-    fetchData();
-  }
-
-  void fetchData() async {
-    final result = await GetService().getUser();
-    setState(() {
-      user = result;
-      isLoading = false;
-    });
-  }
-
+class _HomeStatefulState extends State<HomeStateful> {
+  HttpStateful dataResponse = HttpStateful();
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(title: const Text('GET API (Stateful)')),
-      body: Center(
-        child: isLoading
-            ? const CircularProgressIndicator()
-            : user == null
-                ? const Text('Gagal memuat data')
-                : Column(
-                    mainAxisAlignment: MainAxisAlignment.center,
-                    children: [
-                      CircleAvatar(
-                        backgroundImage: NetworkImage(user!['avatar']),
-                        radius: 50,
-                      ),
-                      const SizedBox(height: 10),
-                      Text(
-                        '${user!['first_name']} ${user!['last_name']}',
-                        style: const TextStyle(
-                            fontSize: 20, fontWeight: FontWeight.bold),
-                      ),
-                      Text(user!['email']),
-                    ],
-                  ),
+      appBar: AppBar(title: Text("GET - STATEFUL")),
+      body: Container(
+        width: double.infinity,
+        margin: const EdgeInsets.all(20),
+        child: Column(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            ClipRRect(
+              borderRadius: BorderRadius.circular(50),
+              child: Container(
+                height: 100,
+                width: 100,
+                child: Image.network(
+                  (dataResponse.avatar == null)
+                      ? "https://www.uclg-planning.org/sites/default/files/styles/featured_home_left/public/no-user-image-square.jpg?itok=PANMBJF-"
+                      : dataResponse.avatar!,
+                  fit: BoxFit.cover,
+                ),
+              ),
+            ),
+            SizedBox(height: 20),
+            FittedBox(
+              child: Text(
+                (dataResponse.id == null)
+                    ? "ID : Belum ada data"
+                    : "ID : ${dataResponse.id}",
+                style: TextStyle(fontSize: 20),
+              ),
+            ),
+            SizedBox(height: 20),
+            FittedBox(child: Text("Name : ", style: TextStyle(fontSize: 20))),
+            FittedBox(
+              child: Text(
+                (dataResponse.fullname == null)
+                    ? "Belum ada data"
+                    : "${dataResponse.fullname}",
+                style: TextStyle(fontSize: 20),
+              ),
+            ),
+            SizedBox(height: 20),
+            FittedBox(child: Text("Email : ", style: TextStyle(fontSize: 20))),
+            FittedBox(
+              child: Text(
+                (dataResponse.email == null)
+                    ? "Belum ada data"
+                    : "${dataResponse.email}",
+                style: TextStyle(fontSize: 20),
+              ),
+            ),
+            SizedBox(height: 100),
+            OutlinedButton(
+              onPressed: () {
+                HttpStateful.connectAPI(
+                  (1 + Random().nextInt(10)).toString(),
+                ).then((value) {
+                  setState(() {
+                    dataResponse = value;
+                  });
+                });
+              },
+              child: Text("GET DATA", style: TextStyle(fontSize: 25)),
+            ),
+          ],
+        ),
       ),
     );
   }

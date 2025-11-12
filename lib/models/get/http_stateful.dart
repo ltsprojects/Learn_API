@@ -1,18 +1,29 @@
 import 'dart:convert';
+
 import 'package:http/http.dart' as http;
 
-class GetService {
-  Future<Map<String, dynamic>?> getUser() async {
-    final url = Uri.parse('https://reqres.in/api/users/2');
-    final response = await http.get(url);
+class HttpStateful {
+  String? id, fullname, email, avatar;
 
-    if (response.statusCode == 200) {
-      // ubah JSON ke Map Dart
-      final data = json.decode(response.body);
-      return data['data']; // hanya bagian "data" dari JSON
-    } else {
-      print('Gagal ambil data: ${response.statusCode}');
-      return null;
-    }
+  HttpStateful({ 
+    this.avatar, 
+    this.email, 
+    this.fullname, 
+    this.id,
+    });
+
+  static Future<HttpStateful> connectAPI(String id) async{
+    Uri url = Uri.parse("https://reqres.in/api/users/$id");
+
+    var hasilResponse = await http.get(url);
+
+    var data = (jsonDecode(hasilResponse.body))["data"];
+
+    return HttpStateful(
+      id: data["id"].toString(),
+      fullname: data["first_name"] + "" + data["last_name"],
+      avatar: data["avatar"],
+      email: data["email"],
+    );
   }
 }
